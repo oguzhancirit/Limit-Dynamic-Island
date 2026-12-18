@@ -4,6 +4,7 @@
   --panel-2: #232326;
   --text: #f5f5f7;
   --muted: #8e8e93;
+  --claude: #d97757;
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   --smooth: cubic-bezier(.22, 1, .36, 1);
   --t: .62s;
@@ -279,6 +280,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid #7aa7ff; outline-
   text-overflow: ellipsis;
   padding-right: 30px;
 }
+.card-title .brand { color: var(--claude); }
+.card-title .sep { color: #5c5c61; }
+
 .pin {
   position: absolute;
   right: 40px;

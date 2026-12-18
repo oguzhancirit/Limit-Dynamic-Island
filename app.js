@@ -133,19 +133,19 @@
   const RINGS = [
     {
       id: "five",
-      title: "5 saatlik limit",
+      title: "Claude / 5 hours",
       color: "#b18cff",
       icon: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9.5 2.5h5"/>',
     },
     {
       id: "week",
-      title: "Haftalık limit",
+      title: "Claude / Weekly",
       color: "#ff5f6d",
       icon: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',
     },
     {
       id: "duet",
-      title: "Claude Duet kredisi",
+      title: "Claude / Duet",
       color: "#3ddc97",
       icon: '<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',
     },
@@ -215,7 +215,11 @@
     const x = info(cardId);
     const i = RINGS.indexOf(r);
     stage.style.setProperty("--card-y", `${RING_Y[i] - 52}px`);
-    $("#cardTitle").textContent = r.title;
+    const [brand, rest] = r.title.split(" / ");
+    const t = $("#cardTitle");
+    t.innerHTML = '<span class="brand"></span><span class="sep"> / </span><span class="rest"></span>';
+    t.querySelector(".brand").textContent = brand;
+    t.querySelector(".rest").textContent = rest;
     $("#spent").textContent = x.a;
     $("#spentLabel").textContent = x.aL;
     $("#left").textContent = x.b;

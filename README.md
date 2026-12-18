@@ -4,9 +4,9 @@ Ekranın sağ kenarında küçük bir beyaz nokta. Üstüne gelince siyah bir ş
 
 | Halka | Gösterdiği |
 |---|---|
-| 🟣 5 saatlik limit | Claude'un 5 saatlik penceresinde kullanılan / kalan yüzde |
-| 🔴 Haftalık limit | Claude'un haftalık limitinde kullanılan / kalan yüzde |
-| 🟢 Duet kredisi | Claude Duet'te harcanan / kalan kredi ($) |
+| 🟣 Claude / 5 hours | Claude'un 5 saatlik penceresinde kullanılan / kalan yüzde |
+| 🔴 Claude / Weekly | Claude'un haftalık limitinde kullanılan / kalan yüzde |
+| 🟢 Claude / Duet | Claude Duet'te harcanan / kalan kredi ($) |
 
 - Bir halkaya basınca yanından **Harcanan / Kalan / Yenilenir** kartı akarak çıkar. Raptiye paneli açık tutar.
 - Alttaki dişli, sekmeli ayarlar paneline dönüşür: *Panel* (halkada ne gösterilsin, Demo / Manuel) ve *Limitler* (değerler ve sıfırlanma zamanları).
