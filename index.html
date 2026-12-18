@@ -4,77 +4,113 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0b1416" />
-  <title>Claude Limit Widget</title>
-  <meta name="claude:search" content="A tiny white dot on the screen edge that opens a dark rail of ring gauges for Claude 5-hour limit, weekly limit and Claude Duet credit. Tapping a ring slides out a Spent and Left card; a gear opens a settings sheet. Similar to an iOS-style usage widget or menu-bar meter." />
+  <title>Limit Dynamic Island</title>
+  <meta name="claude:search" content="A tiny white dot on the screen edge that morphs into a dark gooey rail of ring gauges for the Claude 5-hour limit, weekly limit and Claude Duet credit. Tapping a ring slides out a Spent and Left card; the gear morphs into a tabbed settings panel with segmented controls. Similar to an iOS Dynamic Island or a menu-bar usage meter." />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="desk" aria-label="Masaüstü">
-    <p class="hint" id="hint">Sağ kenardaki beyaz noktaya dokun</p>
+  <!-- Şekilleri birbirine akışkan biçimde kaynaştıran filtre -->
+  <svg class="defs" width="0" height="0" aria-hidden="true">
+    <filter id="goo" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11" />
+    </filter>
+  </svg>
 
-    <!-- Kenardaki beyaz nokta + açılan panel -->
-    <div class="dock" id="dock" data-open="false">
+  <p class="hint" id="hint">Sağ kenardaki beyaz noktanın üstüne gel</p>
+
+  <div class="stage" id="stage" data-state="closed">
+    <!-- Siyah şekiller (filtreli katman) -->
+    <div class="goo" aria-hidden="true">
+      <div class="s s-nub"></div>
+      <div class="s s-rail"></div>
+      <div class="s s-card"></div>
+      <div class="s s-gear"></div>
+      <div class="s s-set"></div>
+    </div>
+
+    <!-- İçerik katmanı -->
+    <div class="ui">
       <button class="dot" id="dot" aria-label="Limit panelini aç" aria-expanded="false"></button>
 
-      <div class="rail" id="rail" role="group" aria-label="Limitler">
-        <div class="rings" id="rings"></div>
-        <button class="gear" id="gear" aria-label="Ayarlar">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
-        </button>
-      </div>
+      <div class="rings" id="rings" role="group" aria-label="Limitler"></div>
 
-      <!-- Halkaya basınca açılan kart -->
-      <section class="card" id="card" aria-live="polite" hidden>
-        <header>
-          <span class="card-title" id="cardTitle"></span>
-          <button class="pin" id="pin" aria-label="Kartı sabitle" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-4v6l-1 1-1-1v-6H7v-2l3-3z"/></svg>
-          </button>
-        </header>
+      <section class="card" id="card" aria-live="polite">
+        <span class="card-title" id="cardTitle"></span>
+        <button class="pin" id="pin" aria-label="Kartı sabitle" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-4v6l-1 1-1-1v-6H7v-2l3-3z"/></svg>
+        </button>
         <div class="figures">
           <div><strong id="spent"></strong><small id="spentLabel">Harcanan</small></div>
           <div><strong id="left"></strong><small id="leftLabel">Kalan</small></div>
+          <div class="when"><strong id="when"></strong><small>Yenilenir</small></div>
         </div>
-        <p class="sub" id="cardSub"></p>
+      </section>
+
+      <button class="gear" id="gear" aria-label="Ayarlar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+      </button>
+
+      <!-- Ayarlar -->
+      <section class="settings" id="settings" aria-label="Ayarlar">
+        <header>
+          <div class="tabs" role="tablist">
+            <button role="tab" class="tab" data-tab="panel" aria-selected="true">Panel</button>
+            <button role="tab" class="tab" data-tab="limits" aria-selected="false">Limitler</button>
+          </div>
+          <button class="close" id="close" aria-label="Ayarları kapat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+          </button>
+        </header>
+
+        <div class="pane" data-pane="panel">
+          <p class="label">Halkada göster</p>
+          <div class="seg" data-key="ringShow">
+            <button data-v="used">Kullanılan</button>
+            <button data-v="left">Kalan</button>
+            <button data-v="money">$ ve %</button>
+          </div>
+
+          <p class="label">Kullanım verisi</p>
+          <div class="seg" data-key="mode">
+            <button data-v="demo">Demo</button>
+            <button data-v="manual">Manuel</button>
+          </div>
+
+          <div class="desktop-only">
+            <p class="label">Bilgisayar açılınca başlat</p>
+            <div class="seg" data-key="login">
+              <button data-v="on">Açık</button>
+              <button data-v="off">Kapalı</button>
+            </div>
+          </div>
+
+          <p class="desc" id="desc"></p>
+        </div>
+
+        <div class="pane" data-pane="limits" hidden>
+          <div class="grid">
+            <p class="label wide">5 saatlik limit</p>
+            <label>Kullanılan %<input id="fivePct" type="number" min="0" max="100" step="1" inputmode="numeric" /></label>
+            <label>Sıfırlanma<input id="fiveReset" type="datetime-local" /></label>
+
+            <p class="label wide">Haftalık limit</p>
+            <label>Kullanılan %<input id="weekPct" type="number" min="0" max="100" step="1" inputmode="numeric" /></label>
+            <label>Sıfırlanma<input id="weekReset" type="datetime-local" /></label>
+
+            <p class="label wide">Claude Duet kredisi</p>
+            <label>Harcanan $<input id="duetSpent" type="number" min="0" step="0.01" inputmode="decimal" /></label>
+            <label>Limit $<input id="duetLimit" type="number" min="1" step="1" inputmode="decimal" /></label>
+            <label class="wide">Sıfırlanma<input id="duetReset" type="datetime-local" /></label>
+          </div>
+          <p class="desc">Değerleri Claude'da Ayarlar › Kullanım ekranından bakıp gir. Veriler sadece bu cihazda kalır.</p>
+        </div>
+
+        <button class="save" id="save">Değişiklikleri kaydet</button>
       </section>
     </div>
-  </main>
-
-  <!-- Ayarlar -->
-  <dialog id="settings" aria-labelledby="settingsTitle">
-    <form method="dialog" id="form">
-      <h2 id="settingsTitle">Değerleri güncelle</h2>
-
-      <fieldset>
-        <legend>Claude 5 saatlik limit</legend>
-        <label>Kullanılan (%) <input name="fivePct" type="number" min="0" max="100" step="1" inputmode="numeric" /></label>
-        <label>Sıfırlanma <input name="fiveReset" type="datetime-local" /></label>
-      </fieldset>
-
-      <fieldset>
-        <legend>Claude haftalık limit</legend>
-        <label>Kullanılan (%) <input name="weekPct" type="number" min="0" max="100" step="1" inputmode="numeric" /></label>
-        <label>Sıfırlanma <input name="weekReset" type="datetime-local" /></label>
-      </fieldset>
-
-      <fieldset>
-        <legend>Claude Duet kredisi</legend>
-        <label>Harcanan ($) <input name="duetSpent" type="number" min="0" step="0.01" inputmode="decimal" /></label>
-        <label>Limit ($) <input name="duetLimit" type="number" min="1" step="1" inputmode="decimal" /></label>
-        <label>Sıfırlanma <input name="duetReset" type="datetime-local" /></label>
-      </fieldset>
-
-      <p class="note">Değerleri Claude'da Ayarlar › Kullanım ekranından bakıp gir.</p>
-      <p class="note">Değerler sadece bu cihazda (tarayıcının localStorage'ında) tutulur. Hiçbir yere gönderilmez.</p>
-
-      <menu>
-        <button type="button" id="reset" class="ghost">Sıfırla</button>
-        <button value="cancel" class="ghost">Vazgeç</button>
-        <button value="save" id="save">Kaydet</button>
-      </menu>
-    </form>
-  </dialog>
+  </div>
 
   <script src="app.js" defer></script>
 </body>

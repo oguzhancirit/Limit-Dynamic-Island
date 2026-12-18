@@ -1,0 +1,42 @@
+{
+  "name": "limit-dynamic-island",
+  "version": "1.0.0",
+  "description": "Claude 5 saatlik limit, haftalık limit ve Claude Duet kredisini ekran kenarında gösteren masaüstü paneli",
+  "main": "desktop/main.js",
+  "license": "MIT",
+  "author": "oguzhancirit",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^36.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "io.github.oguzhancirit.limitdynamicisland",
+    "productName": "Limit Dynamic Island",
+    "directories": { "buildResources": "build", "output": "dist" },
+    "files": [
+      "index.html",
+      "style.css",
+      "app.js",
+      "icon.svg",
+      "desktop/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "category": "public.app-category.utilities",
+      "identity": "-",
+      "extendInfo": { "LSUIElement": true }
+    },
+    "dmg": { "artifactName": "Limit-Dynamic-Island-mac.dmg" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "Limit-Dynamic-Island-windows.exe"
+    },
+    "nsis": { "oneClick": true, "perMachine": false }
+  }
+}
