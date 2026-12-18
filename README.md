@@ -25,6 +25,18 @@ Ayarlardaki *Bilgisayar açılınca başlat* ile oturum açılışında kendili�
 
 Her `main` güncellemesinde GitHub Actions uygulamayı yeniden derleyip bu sürüme koyar.
 
+### Claude Code ile kurulum (Mac)
+
+Claude Code'a "bu repoyu klonla ve masaüstüme kur" demen yeterli. Elle yapmak istersen:
+
+```bash
+git clone https://github.com/oguzhancirit/Limit-Dynamic-Island.git
+cd Limit-Dynamic-Island
+npm run install-mac
+```
+
+Kendi bilgisayarında derlendiği için macOS uyarısı çıkmaz.
+
 ## Veri nereden geliyor?
 
 Bu limitler için herkese açık bir API yok. Değerleri Claude'da *Ayarlar › Kullanım* ekranından bakıp *Limitler* sekmesine girersin. Kaydedince panel Manuel moda geçer.

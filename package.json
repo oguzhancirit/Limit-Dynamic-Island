@@ -8,7 +8,8 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --publish never"
+    "dist": "electron-builder --publish never",
+    "install-mac": "bash scripts/install-mac.sh"
   },
   "devDependencies": {
     "electron": "^45.8.2",
@@ -17,7 +18,10 @@
   "build": {
     "appId": "io.github.oguzhancirit.limitdynamicisland",
     "productName": "Limit Dynamic Island",
-    "directories": { "buildResources": "build", "output": "dist" },
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
     "files": [
       "index.html",
       "style.css",
@@ -27,16 +31,37 @@
       "package.json"
     ],
     "mac": {
-      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
       "category": "public.app-category.utilities",
       "identity": "-",
-      "extendInfo": { "LSUIElement": true }
+      "extendInfo": {
+        "LSUIElement": true
+      }
     },
-    "dmg": { "artifactName": "Limit-Dynamic-Island-mac.dmg" },
+    "dmg": {
+      "artifactName": "Limit-Dynamic-Island-mac.dmg"
+    },
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "artifactName": "Limit-Dynamic-Island-windows.exe"
     },
-    "nsis": { "oneClick": true, "perMachine": false }
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    }
   }
 }
