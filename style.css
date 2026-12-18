@@ -143,6 +143,10 @@ body.used .hint { opacity: 0; }
 .stage[data-state="settings"] .s-set { transform: none; }
 .stage[data-state="settings"] .s-rail { transform: scale(.9, .7); }
 
+/* Kapalıyken yalnızca kenardaki nokta görünsün */
+.stage[data-state="closed"] .s-card,
+.stage[data-state="closed"] .s-set { transform: scale(0); }
+
 /* Kapanırken yay etkisi olmasın */
 .stage[data-state="closed"] .s { transition-timing-function: var(--smooth), var(--smooth), var(--smooth); --t: .5s; }
 
