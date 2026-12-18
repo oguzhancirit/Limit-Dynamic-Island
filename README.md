@@ -4,22 +4,17 @@ Ekranın sağ kenarında küçük bir beyaz nokta. Dokununca açılan siyah pane
 
 | Halka | Gösterdiği |
 |---|---|
-| 🟣 Claude token | Bugün kullanılan token / günlük hedef |
-| 🔴 Duet · hafta | Bu hafta harcanan Claude Duet kredisi / haftalık limit |
-| 🟢 Duet · 24 saat | Son 24 saatte harcanan kredi / 24 saatlik limit |
+| 🟣 5 saatlik limit | Claude'un 5 saatlik kullanım penceresinde kullanılan / kalan yüzde |
+| 🔴 Haftalık limit | Claude'un haftalık limitinde kullanılan / kalan yüzde |
+| 🟢 Duet kredisi | Claude Duet'te harcanan / kalan kredi ($) |
 
 Bir halkaya basınca **Harcanan / Kalan** kartı açılır. Raptiye ile kart sabitlenir. Dişli ile değerler güncellenir.
 
 ## Veri nereden geliyor?
 
-- **Claude Duet kredisi:** Herkese açık bir API yok. Değerleri Claude Duet'te *Ayarlar › Kullanım* ekranından bakıp dişliden girersin.
-- **Claude token:** Claude Code kullanıyorsan bilgisayarında şunu çalıştır ve çıkan dosyayı dişlideki *içe aktar* alanından seç:
+Bu limitler için herkese açık bir API yok. Değerleri Claude'da *Ayarlar › Kullanım* ekranından bakıp dişliden girersin: yüzdeler, Duet'te harcanan kredi ve her birinin sıfırlanma zamanı.
 
-  ```bash
-  npx ccusage@latest daily --json > ccusage.json
-  ```
-
-  [ccusage](https://github.com/ryoppippi/ccusage) (MIT) Claude Code'un bilgisayardaki kayıtlarını okur. Bu uygulama sadece seçtiğin dosyayı okur.
+Sıfırlanma zamanı gelince ilgili halka kendiliğinden sıfırlanır. Haftalık limit ve Duet kredisi bir sonraki haftaya geçer. 5 saatlik pencere ise ilk mesajla yeniden başladığı için yeni zamanı sen girersin.
 
 ## Gizlilik
 
@@ -29,8 +24,6 @@ Bir halkaya basınca **Harcanan / Kalan** kartı açılır. Raptiye ile kart sab
 ## Çalıştırma
 
 Derleme yok. `index.html` dosyasını açman yeterli. GitHub Pages için: *Settings › Pages › Branch: main / root*.
-
-Haftalık sıfırlanma varsayılan olarak Pazartesi 22:00 (yerel saat); dişliden değiştirilebilir. Zaman gelince haftalık harcama otomatik sıfırlanır.
 
 ## Lisans
 
