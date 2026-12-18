@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1416" />
+  <title>Claude Limit Widget</title>
+  <meta name="claude:search" content="A tiny white dot on the screen edge that opens a dark rail of ring gauges for Claude token use and Claude Duet credit. Tapping a ring slides out a Spent and Left card; a gear opens a settings sheet. Similar to an iOS-style usage widget or menu-bar meter." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="desk" aria-label="Masaüstü">
+    <p class="hint" id="hint">Sağ kenardaki beyaz noktaya dokun</p>
+
+    <!-- Kenardaki beyaz nokta + açılan panel -->
+    <div class="dock" id="dock" data-open="false">
+      <button class="dot" id="dot" aria-label="Limit panelini aç" aria-expanded="false"></button>
+
+      <div class="rail" id="rail" role="group" aria-label="Limitler">
+        <div class="rings" id="rings"></div>
+        <button class="gear" id="gear" aria-label="Ayarlar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+        </button>
+      </div>
+
+      <!-- Halkaya basınca açılan kart -->
+      <section class="card" id="card" aria-live="polite" hidden>
+        <header>
+          <span class="card-title" id="cardTitle"></span>
+          <button class="pin" id="pin" aria-label="Kartı sabitle" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-4v6l-1 1-1-1v-6H7v-2l3-3z"/></svg>
+          </button>
+        </header>
+        <div class="figures">
+          <div><strong id="spent"></strong><small id="spentLabel">Harcanan</small></div>
+          <div><strong id="left"></strong><small id="leftLabel">Kalan</small></div>
+        </div>
+        <p class="sub" id="cardSub"></p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Ayarlar -->
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <form method="dialog" id="form">
+      <h2 id="settingsTitle">Değerleri güncelle</h2>
+
+      <fieldset>
+        <legend>Claude token (bugün)</legend>
+        <label>Kullanılan token <input name="tokensUsed" type="number" min="0" step="1" inputmode="numeric" /></label>
+        <label>Günlük token hedefi <input name="tokensBudget" type="number" min="1" step="1" inputmode="numeric" /></label>
+        <label>Tahmini maliyet ($) <input name="tokensCost" type="number" min="0" step="0.01" inputmode="decimal" /></label>
+        <label class="file">Claude Code verisini içe aktar (ccusage JSON)
+          <input id="importFile" type="file" accept="application/json,.json" />
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Claude Duet kredisi</legend>
+        <label>Bu hafta harcanan ($) <input name="weekSpent" type="number" min="0" step="0.01" inputmode="decimal" /></label>
+        <label>Haftalık limit ($) <input name="weekLimit" type="number" min="1" step="1" inputmode="decimal" /></label>
+        <label>Son 24 saatte harcanan ($) <input name="daySpent" type="number" min="0" step="0.01" inputmode="decimal" /></label>
+        <label>24 saatlik limit ($) <input name="dayLimit" type="number" min="1" step="1" inputmode="decimal" /></label>
+        <label>Haftalık sıfırlanma <input name="resetAt" type="datetime-local" /></label>
+      </fieldset>
+
+      <p class="note">Değerler sadece bu cihazda (tarayıcının localStorage'ında) tutulur. Hiçbir yere gönderilmez.</p>
+
+      <menu>
+        <button type="button" id="reset" class="ghost">Sıfırla</button>
+        <button value="cancel" class="ghost">Vazgeç</button>
+        <button value="save" id="save">Kaydet</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
