@@ -129,9 +129,9 @@ body.used .hint { opacity: 0; }
 
 .s-set {
   right: 40px;
-  top: 26px;
+  top: 96px;
   width: 400px;
-  height: 460px;
+  height: 390px;
   border-radius: 38px;
   transform-origin: calc(100% - 30px) 100%;
   transform: scale(.08);
@@ -142,7 +142,7 @@ body.used .hint { opacity: 0; }
 .stage:not([data-state="closed"]) .s-gear { transform: none; transition-delay: .06s; }
 .stage[data-state="card"] .s-card { transform: none; }
 .stage[data-state="settings"] .s-set { transform: none; }
-.stage[data-state="settings"] .s-rail { transform: scale(.9, .7); }
+.stage[data-state="settings"] .s-rail { transform: scale(1, .45); }
 
 /* Kapalıyken yalnızca kenardaki nokta görünsün */
 .stage[data-state="closed"] .s-card,
@@ -235,23 +235,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid #7aa7ff; outline-
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.ring .slash {
-  position: absolute;
-  inset: 0;
-  width: 52px;
-  height: 52px;
-  pointer-events: none;
-}
-.ring .slash line {
-  stroke: #ff3b30;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-dasharray: 40;
-  stroke-dashoffset: 40;
-  transition: stroke-dashoffset .5s var(--smooth);
-}
-.ring.full .slash line { stroke-dashoffset: 0; transition-delay: .35s; }
-
 .ring .val {
   font-size: 11px;
   font-weight: 600;
@@ -298,6 +281,12 @@ button:focus-visible, input:focus-visible { outline: 2px solid #7aa7ff; outline-
   padding-right: 30px;
 }
 .card-title .brand { color: var(--claude); }
+.ring .bar, .ring .icon { transition: stroke .5s var(--smooth), stroke-dashoffset .9s var(--smooth); }
+.ring[data-level="warn"] .val { color: #e8845c; }
+.ring[data-level="danger"] .val { color: #ff453a; }
+.card[data-level="warn"] #left { color: #e8845c; }
+.card[data-level="danger"] #left { color: #ff453a; }
+.card[data-level="danger"] #spent { color: #ff453a; }
 .card-title .sep { color: #5c5c61; }
 
 .pin {
@@ -368,9 +357,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid #7aa7ff; outline-
 .settings {
   position: absolute;
   right: 40px;
-  top: 26px;
+  top: 96px;
   width: 400px;
-  height: 460px;
+  height: 390px;
   padding: 20px 24px 22px;
   display: flex;
   flex-direction: column;

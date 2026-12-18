@@ -140,7 +140,7 @@
     {
       id: "week",
       title: "Claude / Weekly",
-      color: "#ff5f6d",
+      color: "#5ea8ff",
       icon: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',
     },
     {
@@ -150,6 +150,11 @@
       icon: '<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',
     },
   ];
+  // %80 kullanılınca turuncu, %10 ya da daha az kalınca kırmızı
+  const WARN = "#e8845c";
+  const DANGER = "#ff453a";
+  const level = (used) => (used >= 90 ? "danger" : used >= 80 ? "warn" : "ok");
+
   const RING_Y = [192, 284, 376]; // halka merkezleri (sahneye göre)
   const R = 22;
   const C = 2 * Math.PI * R;
@@ -186,7 +191,6 @@
               stroke="${r.color}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>
           </svg>
           <svg class="icon" viewBox="0 0 24 24" stroke="${r.color}" aria-hidden="true">${r.icon}</svg>
-          <svg class="slash" viewBox="0 0 52 52" aria-hidden="true"><line x1="12" y1="40" x2="40" y2="12"/></svg>
         </span>
         <span class="val"></span>`;
       b.addEventListener("click", () => toggleCard(r.id));
@@ -202,9 +206,12 @@
       const label = state.ringShow === "left" ? pct(100 - x.used) : state.ringShow === "money" ? x.money : pct(x.used);
       el.querySelector(".bar").setAttribute("stroke-dashoffset", String(C * (1 - shown / 100)));
       el.querySelector(".val").textContent = label;
-      const full = x.used >= 99.5;
-      el.classList.toggle("full", full);
-      el.setAttribute("aria-label", `${r.title}: ${label}${full ? ", doldu" : ""}`);
+      const lvl = level(x.used);
+      const col = lvl === "danger" ? DANGER : lvl === "warn" ? WARN : r.color;
+      el.dataset.level = lvl;
+      el.querySelector(".bar").setAttribute("stroke", col);
+      el.querySelector(".icon").setAttribute("stroke", col);
+      el.setAttribute("aria-label", `${r.title}: ${label}${lvl === "danger" ? ", az kaldı" : lvl === "warn" ? ", %80 geçti" : ""}`);
       el.setAttribute("aria-pressed", String(stage.dataset.state === "card" && cardId === r.id));
     });
   }
@@ -228,6 +235,7 @@
     $("#left").textContent = x.b;
     $("#leftLabel").textContent = x.bL;
     $("#when").textContent = x.when;
+    $("#card").dataset.level = level(x.used);
     const pin = $("#pin");
     pin.setAttribute("aria-pressed", String(!!state.pinned));
     pin.setAttribute("aria-label", state.pinned ? "Sabitlemeyi kaldır" : "Paneli açık tut");
