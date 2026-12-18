@@ -235,6 +235,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid #7aa7ff; outline-
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.ring .slash {
+  position: absolute;
+  inset: 0;
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+}
+.ring .slash line {
+  stroke: #ff3b30;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  transition: stroke-dashoffset .5s var(--smooth);
+}
+.ring.full .slash line { stroke-dashoffset: 0; transition-delay: .35s; }
+
 .ring .val {
   font-size: 11px;
   font-weight: 600;

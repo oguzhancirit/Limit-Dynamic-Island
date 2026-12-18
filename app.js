@@ -186,6 +186,7 @@
               stroke="${r.color}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>
           </svg>
           <svg class="icon" viewBox="0 0 24 24" stroke="${r.color}" aria-hidden="true">${r.icon}</svg>
+          <svg class="slash" viewBox="0 0 52 52" aria-hidden="true"><line x1="12" y1="40" x2="40" y2="12"/></svg>
         </span>
         <span class="val"></span>`;
       b.addEventListener("click", () => toggleCard(r.id));
@@ -201,7 +202,9 @@
       const label = state.ringShow === "left" ? pct(100 - x.used) : state.ringShow === "money" ? x.money : pct(x.used);
       el.querySelector(".bar").setAttribute("stroke-dashoffset", String(C * (1 - shown / 100)));
       el.querySelector(".val").textContent = label;
-      el.setAttribute("aria-label", `${r.title}: ${label}`);
+      const full = x.used >= 99.5;
+      el.classList.toggle("full", full);
+      el.setAttribute("aria-label", `${r.title}: ${label}${full ? ", doldu" : ""}`);
       el.setAttribute("aria-pressed", String(stage.dataset.state === "card" && cardId === r.id));
     });
   }
