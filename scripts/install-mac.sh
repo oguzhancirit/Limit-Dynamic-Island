@@ -30,6 +30,11 @@ rm -rf "$TARGET/$APP_NAME"
 ditto "$BUILT" "$TARGET/$APP_NAME"
 xattr -dr com.apple.quarantine "$TARGET/$APP_NAME" 2>/dev/null || true
 
+echo "› Claude Code durum satırı betiği kuruluyor"
+mkdir -p "$HOME/.claude/limit-island"
+cp scripts/statusline.sh "$HOME/.claude/limit-island/statusline.sh"
+chmod +x "$HOME/.claude/limit-island/statusline.sh"
+
 echo "› Açılıyor"
 open "$TARGET/$APP_NAME"
 echo "Kuruldu: $TARGET/$APP_NAME (ekranın sağ kenarındaki beyaz noktaya bak)"

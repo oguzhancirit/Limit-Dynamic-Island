@@ -10,7 +10,7 @@ Ekranın sağ kenarında küçük bir beyaz nokta. Üstüne gelince siyah bir ş
 
 - Halka %80 kullanılınca turuncu, %10 ya da daha az kalınca kırmızı olur.
 - Bir halkaya basınca yanından **Harcanan / Kalan / Yenilenir** kartı akarak çıkar. Raptiye paneli açık tutar.
-- Alttaki dişli, sekmeli ayarlar paneline dönüşür: *Panel* (halkada ne gösterilsin, Demo / Manuel) ve *Limitler* (değerler ve sıfırlanma zamanları).
+- Alttaki dişli, sekmeli ayarlar paneline dönüşür: *Panel* (halkada ne gösterilsin, Demo / Manuel / Otomatik, Claude bağlantısı) ve *Limitler* (değerler ve sıfırlanma zamanları).
 - Şekiller birbirine yapışıp ayrılır (SVG "goo" filtresi), geçişler yaylı animasyonla akar.
 
 ## Masaüstü uygulaması
@@ -40,14 +40,21 @@ Kendi bilgisayarında derlendiği için macOS uyarısı çıkmaz.
 
 ## Veri nereden geliyor?
 
-Bu limitler için herkese açık bir API yok. Değerleri Claude'da *Ayarlar › Kullanım* ekranından bakıp *Limitler* sekmesine girersin. Kaydedince panel Manuel moda geçer.
+**Otomatik (önerilen):** Dişli › *Panel* › **Claude'a bağlan** düğmesine bas ve açılan pencerede claude.ai'ye kendi hesabınla gir. 5 saatlik ve haftalık yüzdeler, sıfırlanma zamanlarıyla birlikte kendiliğinden gelir. Daha önce Manuel moda geçtiysen *Kullanım verisi*ni **Otomatik** yapıp kaydet.
 
-Sıfırlanma zamanı gelince ilgili halka kendiliğinden sıfırlanır. Haftalık limit ve Duet kredisi bir sonraki haftaya geçer; 5 saatlik pencere ilk mesajla yeniden başladığı için yeni zamanı sen girersin.
+- Gündüz 3 dakikada bir güncellenir; 00:00–01:30 arası 15, 01:30–03:00 arası 30, 03:00–08:00 arası 60 dakikada bir.
+- Model çağrısı yapmaz; token ya da limit harcamaz.
+- Claude'un Kullanım ekranının okuduğu adresi kullanır. Bu adres resmî olarak belgelenmemiştir; değişirse otomatik güncelleme durabilir.
+- Google ile giriş "tarayıcı güvenli değil" derse e-posta ile gir.
+
+**Manuel:** Değerleri Claude'da *Ayarlar › Kullanım* ekranından bakıp *Limitler* sekmesine girersin. Duet kredisi her iki modda da elle girilir.
 
 ## Gizlilik
 
-- Şifre, çerez, API anahtarı **istenmez ve saklanmaz**.
-- Değerler yalnızca bu cihazda (`localStorage`) kalır; uygulama hiçbir sunucuya istek atmaz.
+- Şifreni claude.ai'nin kendi giriş sayfasına yazarsın; uygulama şifreyi okumaz ve saklamaz.
+- Bağlanırsan claude.ai oturum çerezleri yalnızca bu bilgisayarda, uygulamanın kendi profilinde kalır. **Bağlantıyı kes** bu oturumu siler.
+- Uygulama bu oturumla yalnızca claude.ai'den hesap kimliğini ve kullanım bilgisini okur; başka bir sunucuya veri göndermez.
+- Bağlanmazsan hiçbir sunucuya istek atmaz. Değerler bu cihazda kalır.
 
 ## Geliştirme
 

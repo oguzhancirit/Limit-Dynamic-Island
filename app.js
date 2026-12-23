@@ -1,7 +1,7 @@
 /* Limit Dynamic Island
  * Claude 5 saatlik limit, haftalık limit ve Claude Duet kredisi için kenar paneli.
- * Claude bu değerleri dışarıya bir API ile açmıyor; değerler elle girilir ve
- * yalnızca bu cihazda (localStorage) saklanır. Ağ isteği yapılmaz.
+ * Değerler elle girilir ya da masaüstü sürümünde desktop/main.js'ten gelir;
+ * yalnızca bu cihazda (localStorage) saklanır. Bu dosya ağ isteği yapmaz.
  */
 (() => {
   "use strict";
@@ -76,6 +76,7 @@
         duetLimit: 500,
         duetReset: nextMonday22(),
       },
+      auto: null, // otomatik kaynaktan gelen son değerler: { five, week, at }
       demoBase: now,
     };
   }
@@ -126,7 +127,37 @@
         duetSpent: 260, duetLimit: 500, duetReset: nextMonday22(),
       };
     }
+    if (state.mode === "auto" && state.auto) {
+      // 5 saat ve hafta otomatik kaynaktan; Duet kredisi elle girilen değerden.
+      const now = Date.now();
+      const out = { ...state.manual };
+      const { five, week, at } = state.auto;
+      if (five) {
+        // Sıfırlanma zamanı yoksa: kayıt 5 saatten eskiyse pencere kesin sıfırlanmıştır.
+        const over = five.reset ? five.reset <= now : at && at + 5 * HOUR <= now;
+        out.fivePct = over ? 0 : five.pct;
+        out.fiveReset = over ? null : five.reset;
+      }
+      if (week) {
+        // Masaüstü uygulamasının kaydında sıfırlanma zamanı yok: elle girileni kullan.
+        let reset = week.reset || state.manual.weekReset;
+        const over = reset && reset <= now;
+        if (over) while (reset <= now) reset += 7 * DAY;
+        out.weekPct = over ? 0 : week.pct;
+        out.weekReset = reset;
+      }
+      return out;
+    }
     return state.manual;
+  }
+
+  function applyUsage(u) {
+    if (!u || (!u.five && !u.week)) return;
+    state.auto = u;
+    if (state.mode === "demo") state.mode = "auto"; // ilk gerçek veri gelince demodan çık
+    save();
+    renderRings();
+    renderCard();
   }
 
   /* ---------- Halkalar ---------- */
@@ -329,7 +360,8 @@
 
   const DESC = {
     demo: "Demo modunda örnek değerler görünür. Kendi limitlerini görmek için Limitler sekmesinden değerleri gir; kaydedince Manuel moda geçer.",
-    manual: "Değerleri sen giriyorsun. Sıfırlanma zamanı gelince halka kendiliğinden sıfırlanır. Claude bu verileri dışarıya açmadığı için otomatik çekilemiyor.",
+    manual: "Değerleri sen giriyorsun. Sıfırlanma zamanı gelince halka kendiliğinden sıfırlanır.",
+    auto: "5 saatlik ve haftalık limit, Claude hesabına bağlanınca otomatik gelir. Duet kredisini Limitler sekmesinden sen girersin.",
   };
 
   function paintSeg(seg) {
@@ -361,7 +393,7 @@
   let limitsTouched = false;
 
   function fillLimits() {
-    const m = state.mode === "demo" ? data() : state.manual;
+    const m = state.mode === "manual" ? state.manual : data();
     FIELDS.forEach((f) => {
       const el = $(`#${f}`);
       el.value = f.endsWith("Reset") ? toLocalInput(m[f]) : String(m[f] ?? "");
@@ -405,7 +437,7 @@
         duetLimit: Math.max(1, num("duetLimit", 1e6)),
         duetReset: fromLocalInput($("#duetReset").value) || nextMonday22(),
       };
-      state.mode = "manual";
+      if (state.mode !== "auto") state.mode = "manual";
     }
 
     if (desktop && desktop.setLogin && draft.login !== state.login) {
@@ -440,6 +472,29 @@
   if (desktop) {
     document.body.classList.add("desktop");
     desktop.setIgnore(true);
+    if (desktop.onUsage) desktop.onUsage(applyUsage);
+    if (desktop.getUsage) desktop.getUsage().then(applyUsage).catch(() => {});
+
+    // Claude hesabı bağlantısı
+    const paintWeb = (s) => {
+      if (!s) return;
+      const on = s.connected && !s.error;
+      const time = (t) => new Date(t).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      $("#webConnect").textContent = s.error === "login" || on ? "Yeniden bağlan" : "Claude'a bağlan";
+      $("#webDisconnect").hidden = !s.connected;
+      $("#webStatus").textContent =
+        on ? `Bağlı. Son güncelleme ${time(s.at)}. Gündüz 3 dakikada bir, gece daha seyrek güncellenir.`
+        : s.error === "login" ? "Oturum kapanmış. Yeniden bağlanman gerekiyor."
+        : s.error === "format" ? "Claude kullanım verisinin biçimi değişmiş; son değerler gösteriliyor."
+        : s.error ? `Şu an güncellenemedi; birazdan tekrar denenecek.${s.at ? ` Son güncelleme ${time(s.at)}.` : ""}`
+        : "Bağlanınca 5 saatlik ve haftalık limit claude.ai'den otomatik gelir. Girişi sen yaparsın; şifre uygulamada saklanmaz.";
+    };
+    if (desktop.webConnect) {
+      $("#webConnect").addEventListener("click", () => desktop.webConnect());
+      $("#webDisconnect").addEventListener("click", () => desktop.webDisconnect());
+      desktop.onWebStatus(paintWeb);
+      desktop.getWebStatus().then(paintWeb).catch(() => {});
+    }
   }
 
   buildRings();

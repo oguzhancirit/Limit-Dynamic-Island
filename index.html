@@ -76,9 +76,17 @@
           <div class="seg" data-key="mode">
             <button data-v="demo">Demo</button>
             <button data-v="manual">Manuel</button>
+            <button data-v="auto">Otomatik</button>
           </div>
 
           <div class="desktop-only">
+            <p class="label">Claude hesabı</p>
+            <div class="webrow">
+              <button id="webConnect">Claude'a bağlan</button>
+              <button id="webDisconnect" hidden>Bağlantıyı kes</button>
+            </div>
+            <p class="desc" id="webStatus"></p>
+
             <p class="label">Bilgisayar açılınca başlat</p>
             <div class="seg" data-key="login">
               <button data-v="on">Açık</button>

@@ -538,3 +538,19 @@ body.desktop .toast { position: absolute; }
 @media (max-width: 480px), (max-height: 660px) {
   body:not(.desktop) .stage { transform: translateY(-50%) scale(.82); transform-origin: 100% 50%; }
 }
+
+/* Claude hesabı bağlantı düğmesi */
+.webrow { display: flex; gap: 8px; }
+.webrow button {
+  flex: 1;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 550;
+  transition: background .2s, transform .3s var(--spring);
+}
+.webrow button:hover { background: #3a3a3e; }
+.webrow button:active { transform: scale(.97); }
+.webrow + .desc { margin: 8px 0 14px; }
